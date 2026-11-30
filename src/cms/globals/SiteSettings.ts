@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { revalidate } from '../hooks/revalidate'
 import { SOCIAL_PLATFORMS } from '@/domain/settings/types'
 import { isAdmin, isStaff } from '../access'
 
@@ -20,12 +21,7 @@ export const SiteSettings: GlobalConfig = {
   hooks: {
     afterChange: [
       async ({ doc, req }) => {
-        try {
-          const { revalidatePath } = await import('next/cache')
-          revalidatePath('/', 'layout')
-        } catch {
-          req.payload.logger.debug('Skipped revalidation outside Next.js runtime')
-        }
+        await revalidate(['/'], (m) => req.payload.logger.debug(m))
         return doc
       },
     ],
