@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Montserrat } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { preconnect } from 'react-dom'
+import { FocusModality } from '@/components/a11y/FocusModality'
 import { PageViewTracker } from '@/components/analytics/PageViewTracker'
 import { FloatingWhatsApp } from '@/components/contact/FloatingWhatsApp'
 import { SiteFooter } from '@/components/layout/SiteFooter'
@@ -53,6 +54,7 @@ export default function FrontendLayout({ children }: { children: ReactNode }) {
         <FloatingWhatsApp />
         <PageViewTracker />
         <ScrollAnimations />
+        <FocusModality />
       </body>
     </html>
   )

@@ -103,10 +103,19 @@
     text-wrap: pretty;
   }
 
+  /* Keyboard focus: a thin ring in the element's own text colour, so it is
+     always visible against its background (white on the dark footer, ink on
+     light sections) without looking like an error state. */
   :focus-visible {
-    outline: 3px solid var(--color-brand-red);
+    outline: 2px solid currentColor;
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: 4px;
+  }
+
+  /* Mouse, pen and touch users never see a focus ring after clicking
+     (see components/a11y/FocusModality.tsx); keyboard users always do. */
+  html[data-pointer] :focus-visible {
+    outline: none !important;
   }
 
   ::selection {
@@ -414,7 +423,7 @@
     background: var(--color-surface);
   }
   & .table-scroll:focus-visible {
-    outline: 3px solid var(--color-brand-red);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
   & .content-table {
