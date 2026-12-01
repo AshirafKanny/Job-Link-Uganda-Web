@@ -10,7 +10,7 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { ButtonLink } from '@/components/ui/Button'
 import { business } from '@/config/business'
 import { articleImageFor, stockShareImage } from '@/config/visuals'
-import { articlesRepo, servicesRepo, taxonomyRepo } from '@/data'
+import { articlesRepo, servicesRepo, settingsRepo, taxonomyRepo } from '@/data'
 import type { Article } from '@/domain/content/types'
 import { redirectOrNotFound } from '@/lib/cms-redirect'
 import { formatDate } from '@/lib/format'
@@ -91,6 +91,7 @@ export default async function ArticlePage({ params }: Props) {
     ? (await articlesRepo.listPublished({ categorySlug: article.category.slug, limit: 4 })).items.filter((a) => a.slug !== article.slug).slice(0, 3)
     : []
   const updated = article.updatedAt.slice(0, 10) !== article.publishedAt.slice(0, 10)
+  const { contact } = await settingsRepo.get()
 
   return (
     <>
@@ -149,6 +150,26 @@ export default async function ArticlePage({ params }: Props) {
             />
           )}
           {article.body && <div className="prose-content" dangerouslySetInnerHTML={{ __html: article.body.html }} />}
+
+          <aside aria-label="About this guide" className="mt-12 border-t border-line pt-6 text-[0.95rem] text-ink-muted">
+            <p>
+              <strong className="text-ink">About this guide.</strong> Written by {article.authorName ?? business.name} for
+              job seekers and employers in Uganda. It is general information, not legal or immigration advice: rules and
+              procedures change, so confirm important details with the official source.{' '}
+              {contact.email ? (
+                <>
+                  Spotted something wrong or out of date? Email{' '}
+                  <a href={`mailto:${contact.email}`} className="text-ink underline underline-offset-4">
+                    {contact.email}
+                  </a>{' '}
+                  and we will correct it.
+                </>
+              ) : null}{' '}
+              <Link href={`${routes.about()}#editorial-standards`} className="text-ink underline underline-offset-4">
+                How we write our guides
+              </Link>
+            </p>
+          </aside>
 
           <div className="mt-14 space-y-8">
             <ArticleCta article={article} />

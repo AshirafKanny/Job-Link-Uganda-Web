@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { AudienceCta } from '@/components/sections/AudienceCta'
 import { PhotoBand } from '@/components/sections/PhotoBand'
@@ -147,6 +148,47 @@ export default async function AboutPage() {
               Licensed by {domestic.issuer}, licence no. <strong>{domestic.number}</strong>.
             </p>
           )}
+        </div>
+      </section>
+
+      <section id="editorial-standards" aria-labelledby="editorial-heading" className="scroll-mt-28 border-t border-line bg-surface-muted py-16 sm:py-20">
+        <div className="container-page grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
+          <SectionHeading
+            id="editorial-heading"
+            eyebrow="Career resources"
+            title="How we write our guides"
+            data-aos="fade-up"
+          />
+          <div className="prose-content max-w-3xl" data-aos="fade-up">
+            <p>
+              Our <Link href={routes.careerResources()}>career guides</Link> are written by Job Link Uganda for people
+              looking for work in Uganda and for the employers who hire them. They draw on what we see in our own
+              recruitment work and on public sources.
+            </p>
+            <ul>
+              <li>
+                <strong>Sources for facts that matter.</strong> Laws, government procedures and official figures are linked to
+                or attributed to the source we used, such as a ministry, a government portal, a law firm summary or a news
+                report, so you can check them yourself.
+              </li>
+              <li>
+                <strong>Dates you can trust.</strong> Every guide shows when it was published, and when it was last updated if
+                its content has changed since.
+              </li>
+              <li>
+                <strong>General information, not legal advice.</strong> Rules on employment, recruitment and working abroad
+                change. Confirm anything important with the official source before you act on it.
+              </li>
+              <li>
+                <strong>No promises of jobs.</strong> Guides explain how hiring works; they never promise a job, and we do not
+                ask anyone to pay to read them.
+              </li>
+              <li>
+                <strong>Corrections.</strong> If you find something wrong or out of date, tell us through our{' '}
+                <Link href={routes.contact()}>contact page</Link> and we will check it and correct the guide.
+              </li>
+            </ul>
+          </div>
         </div>
       </section>
 

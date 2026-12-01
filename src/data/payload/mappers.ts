@@ -84,6 +84,13 @@ function toRichText(value: unknown): RichText | null {
     disableTextAlign: true,
     converters: ({ defaultConverters }) => ({
       ...defaultConverters,
+      // The page title is the only <h1>. Articles pasted from writing tools often
+      // repeat it as an H1 inside the body; render any body H1 as a section heading.
+      heading: (args) => {
+        const node = args.node.tag === 'h1' ? { ...args.node, tag: 'h2' as const } : args.node
+        const base = defaultConverters.heading
+        return typeof base === 'function' ? base({ ...args, node }) : ''
+      },
       ...tableHTMLConverters,
       ...LinkHTMLConverter({
         internalDocToHref: ({ linkNode }) => {
@@ -102,7 +109,9 @@ function toSeo(meta: { title?: string | null; description?: string | null; image
   return { title: meta?.title ?? null, description: meta?.description ?? null, image: toImage(meta?.image) }
 }
 
-const items = (list: { item: string }[] | null | undefined) => (list ?? []).map((entry) => entry.item)
+/** List entries as written in the CMS, with pasted padding removed and empty entries dropped. */
+const items = (list: { item: string }[] | null | undefined) =>
+  (list ?? []).map((entry) => entry.item.replace(/\s+/g, ' ').trim()).filter(Boolean)
 
 export function toJobCategory(doc: JobCategoryDoc): JobCategory {
   return {
