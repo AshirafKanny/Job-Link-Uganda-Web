@@ -2,10 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { isJobCombinationIndexable, isJobHubIndexable, isRefinedListing, shouldRenderJobCombination } from './indexation'
 
 describe('job hub indexation', () => {
-  it('indexes category and location hubs only while they list open vacancies', () => {
+  it('indexes category and location hubs while they list open vacancies', () => {
     expect(isJobHubIndexable(1)).toBe(true)
-    // An empty listing page is a soft-404 risk, whatever intro text it carries.
+    // A bare empty listing is a soft-404 risk.
     expect(isJobHubIndexable(0)).toBe(false)
+  })
+
+  it('indexes a hub without vacancies only when it carries a full editorial guide', () => {
+    expect(isJobHubIndexable(0, true)).toBe(true)
+    expect(isJobHubIndexable(0, false)).toBe(false)
   })
 
   it('only indexes category × location pages with at least three live jobs', () => {

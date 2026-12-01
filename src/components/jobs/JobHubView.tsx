@@ -24,6 +24,10 @@ type Props = {
   activeLocation?: string
   /** Contextual internal links rendered under the results (related hubs, services). */
   related?: ReactNode
+  /** Editorial guide rendered after the vacancies (src/content/job-hubs). */
+  guide?: ReactNode
+  /** Empty-state heading, e.g. "No open restaurant vacancies right now". */
+  emptyTitle?: string
 }
 
 /** Shared layout for category, location and category-in-location job hubs. */
@@ -38,6 +42,8 @@ export function JobHubView({
   activeCategory,
   activeLocation,
   related,
+  guide,
+  emptyTitle,
 }: Props) {
   const paragraphs = intro?.split(/\n{2,}/).filter(Boolean) ?? []
   return (
@@ -70,7 +76,7 @@ export function JobHubView({
                   ))}
                 </ul>
               ) : (
-                <NoJobsState title="No open vacancies in this area right now" />
+                <NoJobsState title={emptyTitle ?? 'No open vacancies in this area right now'} />
               )}
             </div>
             <Pagination
@@ -79,6 +85,7 @@ export function JobHubView({
               hrefFor={(page) => (page > 1 ? `${basePath}?page=${page}` : basePath)}
             />
           </section>
+          {guide && results.page === 1 && <div className="mt-16 border-t border-line pt-12">{guide}</div>}
           {related && <div className="mt-14 space-y-8">{related}</div>}
         </div>
 

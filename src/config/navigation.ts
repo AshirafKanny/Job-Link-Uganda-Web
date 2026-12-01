@@ -24,8 +24,10 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     title: 'Job seekers',
     items: [
       { label: 'Find jobs', href: routes.jobs() },
+      { label: 'Jobs by location', href: routes.jobLocations() },
+      { label: 'Jobs by industry', href: routes.jobIndustries() },
+      { label: 'Jobs in Kampala', href: routes.jobLocation('kampala') },
       { label: 'Hospitality jobs', href: routes.jobCategory(categorySlugs.hospitality) },
-      { label: 'Restaurant jobs', href: routes.jobCategory(categorySlugs.restaurant) },
       { label: 'Hospitality training courses', href: routes.hospitalityTraining() },
       { label: 'Guide for job seekers', href: routes.forJobSeekers() },
       { label: 'Career resources', href: routes.careerResources() },

@@ -4,6 +4,8 @@ import { articlesRepo, jobsRepo, servicesRepo, taxonomyRepo } from '@/data'
 import { loadJobBrowseData } from '@/lib/jobs-browse'
 import { routes } from '@/lib/routes'
 import { isJobCombinationIndexable, isJobHubIndexable } from '@/lib/seo/indexation'
+import { industryGuideBySlug } from '@/content/job-hubs/industries'
+import { locationGuideBySlug } from '@/content/job-hubs/locations'
 
 export const revalidate = 3600
 
@@ -56,9 +58,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...articles,
   ]
 
-  // Job hubs: listed only while they contain open vacancies (empty listings are soft-404 risks).
+  // Job hubs: listed while they contain open vacancies, or carry an editorial guide
+  // (same rule as the pages' robots meta; bare empty listings are soft-404 risks).
+  entries.push({ path: routes.jobLocations() }, { path: routes.jobIndustries() })
   for (const category of browse.categories) {
-    if (isJobHubIndexable(browse.categoryCounts[category.slug] ?? 0)) {
+    if (isJobHubIndexable(browse.categoryCounts[category.slug] ?? 0, industryGuideBySlug.has(category.slug))) {
       entries.push({ path: routes.jobCategory(category.slug) })
     }
     for (const location of browse.locations) {
@@ -68,7 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
   for (const location of browse.locations) {
-    if (isJobHubIndexable(browse.locationCounts[location.slug] ?? 0)) {
+    if (isJobHubIndexable(browse.locationCounts[location.slug] ?? 0, locationGuideBySlug.has(location.slug))) {
       entries.push({ path: routes.jobLocation(location.slug) })
     }
   }

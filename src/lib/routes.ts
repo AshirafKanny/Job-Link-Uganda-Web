@@ -10,6 +10,10 @@ export const routes = {
 
   // Job seekers
   jobs: () => '/jobs',
+  /** Hub listing every location with a jobs page (static segment; beats /jobs/[slug]). */
+  jobLocations: () => '/jobs/locations',
+  /** Hub listing every industry (job category) with a jobs page. */
+  jobIndustries: () => '/jobs/industries',
   jobCategory: (categorySlug: string) => `/jobs/category/${categorySlug}`,
   jobLocation: (locationSlug: string) => `/jobs/location/${locationSlug}`,
   jobCategoryInLocation: (categorySlug: string, locationSlug: string) =>

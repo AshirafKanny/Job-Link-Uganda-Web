@@ -10,14 +10,16 @@ export const MIN_JOBS_FOR_COMBINATION_PAGE = 3
 export const LISTING_FILTER_PARAMS = ['q', 'type', 'sort', 'page', 'category', 'location'] as const
 
 /**
- * /jobs/category/[c] and /jobs/location/[l]: indexable only while they list
- * at least one open vacancy. A job listing page with no listings is what
- * Google treats as a soft 404 / thin page, however good its intro text; the
- * page still renders (and is linked) for visitors, just noindex and out of
- * the sitemap until a vacancy is published.
+ * /jobs/category/[c] and /jobs/location/[l]: indexable while they list at
+ * least one open vacancy, OR when the hub carries a full editorial guide
+ * (src/content/job-hubs). A bare listing with no vacancies is a soft-404 /
+ * thin page, however good a one-line intro is; a hub with a substantial,
+ * original guide is a useful page in its own right, and says honestly when
+ * nothing is open. Hubs with neither still render for visitors, noindex and
+ * out of the sitemap.
  */
-export function isJobHubIndexable(liveJobs: number): boolean {
-  return liveJobs > 0
+export function isJobHubIndexable(liveJobs: number, hasGuide = false): boolean {
+  return liveJobs > 0 || hasGuide
 }
 
 /** /jobs/category/[c]/location/[l] */

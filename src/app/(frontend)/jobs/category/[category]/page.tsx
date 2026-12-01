@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { cache } from 'react'
+import { HubGuide } from '@/components/jobs/HubGuide'
 import { JobHubView } from '@/components/jobs/JobHubView'
+import { industryGuideBySlug } from '@/content/job-hubs/industries'
 import { ArrowLink } from '@/components/ui/Button'
 import { servicesRepo, taxonomyRepo, jobsRepo } from '@/data'
 import { redirectOrNotFound } from '@/lib/cms-redirect'
@@ -21,13 +23,15 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const [category, counts] = await Promise.all([getCategory(slug), loadJobBrowseData()])
   if (!category) return { title: 'Page not found' }
   const liveJobs = counts.categoryCounts[category.slug] ?? 0
+  const guide = industryGuideBySlug.get(category.slug)
   return buildMetadata({
-    title: category.seo.title ?? `${category.name} Jobs in Uganda`,
+    title: guide?.metaTitle ?? category.seo.title ?? `${category.name} Jobs in Uganda`,
     description:
+      guide?.metaDescription ??
       category.seo.description ??
       `Current ${category.name.toLowerCase()} job vacancies in Kampala and Uganda, recruited by Job Link Uganda. See the requirements and how to apply.`,
     path: routes.jobCategory(category.slug),
-    indexable: page === 1 && isJobHubIndexable(liveJobs),
+    indexable: page === 1 && isJobHubIndexable(liveJobs, Boolean(guide)),
   })
 }
 
@@ -37,6 +41,7 @@ export default async function JobCategoryPage({ params, searchParams }: Props) {
   const category = await getCategory(slug)
   if (!category) return redirectOrNotFound(routes.jobCategory(slug))
 
+  const guide = industryGuideBySlug.get(category.slug)
   const [results, browse, services] = await Promise.all([
     jobsRepo.listOpen({ categorySlug: category.slug, page }),
     loadJobBrowseData(),
@@ -53,16 +58,19 @@ export default async function JobCategoryPage({ params, searchParams }: Props) {
     <JobHubView
       breadcrumbs={[
         { name: 'Jobs', path: routes.jobs() },
+        { name: 'Industries', path: routes.jobIndustries() },
         ...(parent ? [{ name: `${parent.name} jobs`, path: routes.jobCategory(parent.slug) }] : []),
         { name: `${category.name} jobs`, path: routes.jobCategory(category.slug) },
       ]}
-      eyebrow="Jobs by category"
-      title={`${category.name} jobs in Uganda`}
-      intro={category.intro}
+      eyebrow={guide ? 'Jobs by industry' : 'Jobs by category'}
+      title={guide?.h1 ?? `${category.name} jobs in Uganda`}
+      intro={guide ? guide.intro.join('\n\n') : category.intro}
       results={results}
       basePath={routes.jobCategory(category.slug)}
       browse={browse}
       activeCategory={category.slug}
+      emptyTitle={`No open ${category.name.toLowerCase()} vacancies right now`}
+      guide={guide && <HubGuide guide={guide} browse={browse} subject={category.name.toLowerCase()} />}
       related={
         <>
           {(children.length > 0 || locationsWithJobs.length > 0) && (
@@ -91,7 +99,7 @@ export default async function JobCategoryPage({ params, searchParams }: Props) {
               </ul>
             </nav>
           )}
-          {relatedService && (
+          {relatedService && !guide && (
             <aside aria-labelledby="hiring-heading" className="border-l-4 border-brand-red bg-surface-muted p-6">
               <h2 id="hiring-heading" className="text-lg font-bold">
                 Hiring for these roles?

@@ -48,6 +48,9 @@ export function JobsSidebar({ categories, categoryCounts, locations, locationCou
             </li>
           ))}
         </ul>
+        <Link href={routes.jobIndustries()} className="mt-3 inline-block text-sm font-semibold underline-offset-4 hover:underline">
+          All industries and guides
+        </Link>
       </nav>
 
       {locations.length > 0 && (
@@ -71,6 +74,9 @@ export function JobsSidebar({ categories, categoryCounts, locations, locationCou
               </li>
             ))}
           </ul>
+          <Link href={routes.jobLocations()} className="mt-3 inline-block text-sm font-semibold underline-offset-4 hover:underline">
+            All locations and guides
+          </Link>
         </nav>
       )}
 
