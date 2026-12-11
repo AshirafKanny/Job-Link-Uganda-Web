@@ -1,54 +1,33 @@
 import Link from 'next/link'
 import { preload } from 'react-dom'
+import { HeroSlideshow } from '@/components/home/HeroSlideshow'
 import { Icon } from '@/components/ui/Icon'
 import { business } from '@/config/business'
-import { heroSrcSet, homeHero } from '@/config/hero'
+import { HERO_SIZES, heroSlides, heroSlideSrcSet } from '@/config/hero'
 import { routes } from '@/lib/routes'
 
-const SIZES = '100vw'
 const focusAreas = ['Hospitality', 'Restaurants', 'Hotels', 'General recruitment']
 
 /**
- * Full-bleed photographic hero. The photo is a real <img> (not a CSS
- * background) so it can be the LCP element: preloaded, AVIF/WebP via
- * <picture>, high fetch priority, with a blurred placeholder underneath.
- * A directional overlay guarantees text contrast over the empty left side
- * of the photo on desktop, and over the whole image on mobile.
+ * Full-bleed photographic hero with a background slideshow
+ * (components/home/HeroSlideshow). The first photo is preloaded with high
+ * priority so it remains a fast LCP image; the rest load after it. A
+ * directional overlay guarantees text contrast: over the left side on
+ * desktop, over the whole photo band on mobile.
  */
 export function HomeHero() {
-  preload(`${homeHero.basePath}-1920.avif`, {
+  const first = heroSlides[0]!
+  preload(`/images/hero/slides/slide-${first.id}-1920.avif`, {
     as: 'image',
     type: 'image/avif',
-    imageSrcSet: heroSrcSet('avif'),
-    imageSizes: SIZES,
+    imageSrcSet: heroSlideSrcSet(first.id, 'avif'),
+    imageSizes: HERO_SIZES,
     fetchPriority: 'high',
   })
 
   return (
     <section aria-labelledby="hero-heading" className="relative isolate overflow-hidden bg-brand-black text-white">
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 -z-10 h-[24rem] bg-cover sm:h-[30rem] lg:inset-0 lg:h-auto"
-        style={{ backgroundImage: `url(${homeHero.placeholder})`, backgroundPosition: homeHero.focus }}
-      >
-        <picture>
-          <source type="image/avif" srcSet={heroSrcSet('avif')} sizes={SIZES} />
-          <source type="image/webp" srcSet={heroSrcSet('webp')} sizes={SIZES} />
-          <img
-            src={`${homeHero.basePath}-1920.jpg`}
-            alt=""
-            width={homeHero.width}
-            height={homeHero.height}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            className="hero-photo h-full w-full object-cover"
-            style={{ objectPosition: homeHero.focus }}
-          />
-        </picture>
-        {/* Mobile: photo band fading into black beneath it. Desktop: dark left for text, clear right for the subject. */}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,13,13,0.05)_0%,rgba(13,13,13,0.15)_45%,rgba(13,13,13,0.85)_82%,rgb(13,13,13)_100%)] lg:bg-[linear-gradient(90deg,rgba(13,13,13,0.95)_0%,rgba(13,13,13,0.86)_32%,rgba(13,13,13,0.45)_58%,rgba(13,13,13,0.1)_100%)]" />
-      </div>
+      <HeroSlideshow />
 
       <div className="container-page flex pt-[19rem] pb-16 sm:pt-[24rem] sm:pb-20 lg:min-h-[min(88vh,50rem)] lg:items-center lg:py-28">
         <div className="max-w-2xl">
