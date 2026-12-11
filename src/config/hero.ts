@@ -30,7 +30,7 @@ export const heroSlides: HeroSlide[] = [
   // hero1jlu: professional at her desk on the right, smiling at camera: slow push in towards her.
   { id: 1, focus: '64% 30%', origin: '66% 32%', from: 1, to: 1.12, drift: ['0%', '0%', '-1%', '0.5%'] },
   // jlh1: team meeting, two people standing on the right. Gentle move (low-quality source).
-  { id: 2, focus: '62% 35%', origin: '75% 35%', from: 1, to: 1.06, drift: ['0%', '0%', '-0.75%', '0.25%'] },
+  { id: 2, focus: '100% 12%', origin: '75% 30%', from: 1, to: 1.06, drift: ['0%', '0%', '-0.75%', '0.25%'] },
   // jlh2: two staff members, centre-left; growing from the left edge carries them right. Gentle (low-quality source).
   { id: 3, focus: '48% 40%', origin: '0% 42%', from: 1.02, to: 1.08, drift: ['0.5%', '0%', '1%', '0%'] },
   // jlh3: discussion at the table, smiling woman on the right: gentle pull back.

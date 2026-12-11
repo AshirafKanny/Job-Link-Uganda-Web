@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { preload } from 'react-dom'
+import { HangingSign } from '@/components/home/HangingSign'
 import { HeroSlideshow } from '@/components/home/HeroSlideshow'
 import { Icon } from '@/components/ui/Icon'
 import { business } from '@/config/business'
@@ -28,6 +29,7 @@ export function HomeHero() {
   return (
     <section aria-labelledby="hero-heading" className="relative isolate overflow-hidden bg-brand-black text-white">
       <HeroSlideshow />
+      <HangingSign />
 
       <div className="container-page flex pt-[19rem] pb-16 sm:pt-[24rem] sm:pb-20 lg:min-h-[min(88vh,50rem)] lg:items-center lg:py-28">
         <div className="max-w-2xl">

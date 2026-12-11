@@ -892,6 +892,132 @@
   background: rgb(255 255 255 / 0.16);
 }
 
+/* ── Hanging "JOBS" sign (components/home/HangingSign.tsx) ────
+ * Motion is set from JS (physics); CSS only draws the nail, cord and board.
+ * It starts above the hero (hidden by the section's overflow) and drops in. */
+.hanging-sign {
+  position: absolute;
+  top: 0;
+  right: 0.75rem;
+  z-index: 20;
+  /* Phones: small and high, so it stays above people's faces in the photo band. */
+  width: 6rem;
+  perspective: 700px;
+}
+@media (min-width: 640px) {
+  .hanging-sign {
+    right: 2rem;
+    width: 7.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .hanging-sign {
+    right: 3rem;
+    width: 15rem;
+  }
+}
+.hanging-sign__nail {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fafafa, #9a9a9a 55%, #333 100%);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.55);
+}
+.hanging-sign__swing {
+  transform: translate3d(0, -140%, 0) rotate(-16deg);
+  transform-origin: 50% 11.5px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.hanging-sign__cord {
+  display: block;
+  width: 100%;
+  height: 1.25rem;
+  margin-top: 11px;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(236 226 205 / 0.92);
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.45));
+}
+@media (min-width: 640px) {
+  .hanging-sign__cord {
+    height: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .hanging-sign__cord {
+    height: 3.5rem;
+  }
+}
+.hanging-sign__cord path {
+  vector-effect: non-scaling-stroke;
+}
+.hanging-sign__board {
+  position: relative;
+  display: block;
+  margin-top: -3px;
+  padding: 5px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff, #eef1f5);
+  box-shadow:
+    0 24px 36px -16px rgb(0 0 0 / 0.65),
+    0 3px 8px rgb(0 0 0 / 0.28),
+    inset 0 -2px 0 rgb(0 0 0 / 0.06);
+}
+.hanging-sign__board img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  user-select: none;
+}
+/* Eyelets where the cord meets the board. */
+.hanging-sign__ring {
+  position: absolute;
+  top: -3px;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border: 2px solid #c9c2b2;
+  border-radius: 50%;
+  background: #6b6b6b;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+.hanging-sign__ring--left {
+  left: 16%;
+}
+.hanging-sign__ring--right {
+  left: 84%;
+}
+/* Light catching the board as it tilts. */
+.hanging-sign__sheen {
+  position: absolute;
+  inset: 5px;
+  border-radius: 6px;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    115deg,
+    transparent calc(var(--sheen, 50%) - 16%),
+    rgb(255 255 255 / 0.3) var(--sheen, 50%),
+    transparent calc(var(--sheen, 50%) + 16%)
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .hanging-sign__swing {
+    transform: none;
+  }
+}
+
 /* Reduced motion: no zoom, bloom or sweep; plain cross-fades if played. */
 .hero-slideshow[data-reduced] .hero-slide__img {
   animation: none !important;
