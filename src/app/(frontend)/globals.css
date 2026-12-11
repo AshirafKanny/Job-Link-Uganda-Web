@@ -806,9 +806,18 @@
     bottom: 2rem;
   }
 }
+/* Hidden by design (owner's choice), but still rendered: the progress
+   animation is the slideshow's clock, and CSS animations stop under
+   display:none. The controls reappear when reached with the keyboard, so the
+   pause button stays available (WCAG 2.2.2, moving content). */
+.hero-controls-wrap:not(:focus-within) .hero-controls {
+  opacity: 0;
+  pointer-events: none;
+}
 /* A small frosted pill keeps the controls readable on bright photos. */
 .hero-controls {
   pointer-events: auto;
+  transition: opacity 200ms;
   display: flex;
   align-items: center;
   gap: 0.5rem;
