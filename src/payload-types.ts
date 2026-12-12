@@ -156,6 +156,10 @@ export interface Job {
   category: number | JobCategory;
   location: number | Location;
   /**
+   * Where the work is, e.g. "Ggaba Road" or "Plot 12, Acacia Avenue". Shown on the vacancy and sent to Google Jobs. Leave empty if it would identify a confidential employer.
+   */
+  streetAddress?: string | null;
+  /**
    * One or two sentences. Used on job cards and as the search-result description.
    */
   summary: string;
@@ -778,6 +782,7 @@ export interface JobsSelect<T extends boolean = true> {
   title?: T;
   category?: T;
   location?: T;
+  streetAddress?: T;
   summary?: T;
   employmentTypes?: T;
   employerVisibility?: T;

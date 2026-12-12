@@ -3,6 +3,7 @@ import * as migration_20260929_214413_email_notifications from './20260929_21441
 import * as migration_20261002_134237_training_enquiries from './20261002_134237_training_enquiries';
 import * as migration_20261014_220356_media_storage_object_key from './20261014_220356_media_storage_object_key';
 import * as migration_20261019_215913_casual_event_staffing from './20261019_215913_casual_event_staffing';
+import * as migration_20261212_075157_job_street_address from './20261212_075157_job_street_address';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261019_215913_casual_event_staffing.up,
     down: migration_20261019_215913_casual_event_staffing.down,
-    name: '20261019_215913_casual_event_staffing'
+    name: '20261019_215913_casual_event_staffing',
+  },
+  {
+    up: migration_20261212_075157_job_street_address.up,
+    down: migration_20261212_075157_job_street_address.down,
+    name: '20261212_075157_job_street_address'
   },
 ];

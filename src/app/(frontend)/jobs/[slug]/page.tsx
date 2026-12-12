@@ -133,7 +133,11 @@ export default async function JobPage({ params }: Props) {
           </p>
 
           <dl className="enter mt-8 grid gap-5 border-t border-line pt-6 [--enter-step:2] sm:grid-cols-2 lg:grid-cols-4">
-            <Fact icon="map-pin" label="Location" value={job.location.region ? `${job.location.name}, ${job.location.region}` : job.location.name} />
+            <Fact
+              icon="map-pin"
+              label="Location"
+              value={[job.streetAddress, job.location.name, job.location.region].filter(Boolean).join(', ')}
+            />
             <Fact icon="briefcase" label="Job type" value={formatEmploymentTypes(job.employmentTypes)} />
             {job.salary && <Fact icon="wallet" label="Salary" value={formatSalary(job.salary)} />}
             <Fact icon="calendar" label="Date posted" value={formatDate(job.datePosted)} />

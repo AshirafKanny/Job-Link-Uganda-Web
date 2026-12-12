@@ -50,6 +50,8 @@ export type Job = {
   summary: string
   category: Pick<JobCategory, 'name' | 'slug'>
   location: Pick<Location, 'name' | 'slug' | 'region' | 'countryCode'>
+  /** Street or road of the workplace, when the owner chose to publish it. */
+  streetAddress: string | null
   employmentTypes: EmploymentType[]
   hiringOrganization: HiringOrganization
   responsibilities: string[]

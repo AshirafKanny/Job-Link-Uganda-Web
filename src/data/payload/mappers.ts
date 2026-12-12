@@ -168,6 +168,7 @@ export function toJob(doc: JobDoc): Job {
     summary: doc.summary,
     category: { name: category.name, slug: category.slug },
     location: { name: location.name, slug: location.slug, region: location.region ?? null, countryCode: location.countryCode },
+    streetAddress: doc.streetAddress?.trim() || null,
     employmentTypes: doc.employmentTypes,
     hiringOrganization: toHiringOrganization(doc),
     responsibilities: items(doc.responsibilities),

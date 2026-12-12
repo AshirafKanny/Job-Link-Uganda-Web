@@ -9,6 +9,7 @@ const job: Job = {
   summary: 'Supervise floor service during lunch and dinner shifts.',
   category: { name: 'Restaurant', slug: 'restaurant' },
   location: { name: 'Kampala', slug: 'kampala', region: 'Central Region', countryCode: 'UG' },
+  streetAddress: null,
   employmentTypes: ['FULL_TIME'],
   hiringOrganization: { kind: 'confidential' },
   responsibilities: ['Plan shift rotas <and> brief the team'],
@@ -39,6 +40,20 @@ describe('jobPostingJsonLd', () => {
 
   it('never invents a salary when none is published', () => {
     expect(jobPostingJsonLd(job, new Date('2026-09-15T00:00:00Z'))).not.toHaveProperty('baseSalary')
+  })
+
+  it('sends a street address only when one was recorded, and never an invented postcode', () => {
+    const now = new Date('2026-09-15T00:00:00Z')
+    const address = (j: Job) => (jobPostingJsonLd(j, now)?.jobLocation as unknown as { address: Record<string, string> }).address
+    expect(address(job)).not.toHaveProperty('streetAddress')
+    expect(address({ ...job, streetAddress: 'Ggaba Road' })).toMatchObject({
+      streetAddress: 'Ggaba Road',
+      addressLocality: 'Kampala',
+      addressRegion: 'Central Region',
+      addressCountry: 'UG',
+    })
+    // Uganda has no national postcode system.
+    expect(address({ ...job, streetAddress: 'Ggaba Road' })).not.toHaveProperty('postalCode')
   })
 
   it('emits nothing once the job has closed', () => {

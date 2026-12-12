@@ -72,6 +72,16 @@ export const Jobs: CollectionConfig = {
       filterOptions: overseasRecruitmentEnabled ? undefined : { countryCode: { equals: 'UG' } },
     },
     {
+      name: 'streetAddress',
+      label: 'Street or road (optional)',
+      type: 'text',
+      maxLength: 120,
+      admin: {
+        description:
+          'Where the work is, e.g. "Ggaba Road" or "Plot 12, Acacia Avenue". Shown on the vacancy and sent to Google Jobs. Leave empty if it would identify a confidential employer.',
+      },
+    },
+    {
       name: 'summary',
       type: 'textarea',
       required: true,

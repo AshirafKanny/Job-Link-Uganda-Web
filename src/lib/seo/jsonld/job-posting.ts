@@ -63,8 +63,12 @@ export function jobPostingJsonLd(job: Job, now: Date = new Date()): WithContext<
     hiringOrganization,
     jobLocation: {
       '@type': 'Place',
+      // Uganda has no national postcode system, so postalCode is deliberately
+      // never sent (an invented value would be misleading structured data).
+      // streetAddress is sent only when the owner recorded one for the job.
       address: {
         '@type': 'PostalAddress',
+        ...(job.streetAddress ? { streetAddress: job.streetAddress } : {}),
         addressLocality: job.location.name,
         ...(job.location.region ? { addressRegion: job.location.region } : {}),
         addressCountry: job.location.countryCode,
