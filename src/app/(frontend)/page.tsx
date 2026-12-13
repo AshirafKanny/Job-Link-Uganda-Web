@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArticleCard } from '@/components/cards/ArticleCard'
 import { HomeHero } from '@/components/home/HomeHero'
-import { ServiceCard } from '@/components/cards/ServiceCard'
+import { ServicesShowcase } from '@/components/home/ServicesShowcase'
 import { JobCard } from '@/components/jobs/JobCard'
 import { NoJobsState } from '@/components/jobs/NoJobsState'
 import { AudienceCta } from '@/components/sections/AudienceCta'
@@ -327,29 +327,7 @@ export default async function HomePage() {
       </section>
 
       {/* 07 — Recruitment services */}
-      {topLevelServices.length > 0 && (
-        <section aria-labelledby="services-heading" className="py-20 sm:py-24">
-          <div className="container-page">
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-              <SectionHeading
-                id="services-heading"
-                eyebrow="For employers"
-                title="Recruitment services"
-                lead="Every assignment starts with your requirements. These are the ways we can help you hire."
-                data-aos="fade-up"
-              />
-              <ArrowLink href={routes.services()} className="shrink-0" data-aos="fade-up">
-                All services
-              </ArrowLink>
-            </div>
-            <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-              {services.slice(0, 6).map((service, i) => (
-                <ServiceCard key={service.slug} service={service} index={i % 3} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {topLevelServices.length > 0 && <ServicesShowcase services={services.slice(0, 6)} />}
 
       {/* 08 — Casual & event staffing: "more than recruitment", right after the services overview */}
       <section aria-labelledby="occasions-heading" className="bg-brand-black py-20 text-white sm:py-28">

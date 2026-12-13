@@ -892,6 +892,95 @@
   background: rgb(255 255 255 / 0.16);
 }
 
+/* Slow cinematic zoom on the services background: in, then back out, forever.
+   A transform-only animation, so it runs on the GPU without repainting. */
+@media (prefers-reduced-motion: no-preference) {
+  .services-bg {
+    transform-origin: 50% 32%;
+    animation: services-zoom 26s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+}
+@keyframes services-zoom {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-1%, -0.5%, 0);
+  }
+}
+
+/* ── Home services: cards over a clear photo (components/home/ServicesShowcase.tsx)
+ * Each card is fully transparent at the top, so the photo shows through, and
+ * deepens into a dark base for the text. The blur also builds gradually
+ * (a masked backdrop-filter layer), so there is no hard edge anywhere. */
+.service-glass {
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  background: transparent;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 24px 48px -28px rgb(0 0 0 / 0.8);
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.45);
+  transition:
+    transform 450ms var(--ease-out-soft),
+    border-color 300ms,
+    box-shadow 450ms;
+}
+/* Dark base behind the text. (No backdrop blur: Chrome ignores masks on
+   backdrop-filter, which left a hard edge where the blur began.) */
+.service-glass__body {
+  position: relative;
+  background: rgb(10 10 14 / 0.86);
+}
+/* An eased fade rising from the text into the clear photo. The extra stops
+   follow an ease-out curve, so the fade has no visible band or edge. */
+.service-glass__body::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 4rem;
+  pointer-events: none;
+  background: linear-gradient(
+    0deg,
+    rgb(10 10 14 / 0.86) 0%,
+    rgb(10 10 14 / 0.78) 14%,
+    rgb(10 10 14 / 0.64) 30%,
+    rgb(10 10 14 / 0.45) 48%,
+    rgb(10 10 14 / 0.26) 66%,
+    rgb(10 10 14 / 0.1) 84%,
+    rgb(10 10 14 / 0) 100%
+  );
+}
+/* Fine golden highlight along the top edge, brightening on hover. */
+.service-glass::before {
+  content: '';
+  position: absolute;
+  inset-inline: 12%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(254 193 6 / 0.7), transparent);
+  opacity: 0.6;
+  transition: opacity 300ms;
+}
+.service-glass:hover,
+.service-glass:focus-within {
+  border-color: rgb(254 193 6 / 0.55);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 30px 60px -26px rgb(217 21 25 / 0.5);
+}
+.service-glass:hover::before,
+.service-glass:focus-within::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .service-glass:hover {
+    transform: translateY(-6px);
+  }
+}
+
 /* ── Hanging "JOBS" sign (components/home/HangingSign.tsx) ────
  * Motion is set from JS (physics); CSS only draws the nail, cord and board.
  * It starts above the hero (hidden by the section's overflow) and drops in. */
