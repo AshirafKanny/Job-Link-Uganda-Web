@@ -109,7 +109,11 @@ export default async function PrivacyPolicyPage() {
             <li>Resend, which sends the email copy of each enquiry to our inbox and, if you give an email address, a short confirmation to you;</li>
             <li>Zoho, which provides our business email inbox;</li>
             <li>Cloudflare, which checks that form submissions come from a person (Turnstile) and stores images used on the website;</li>
-            <li>WhatsApp (Meta), if you choose to contact us there.</li>
+            <li>WhatsApp (Meta), if you choose to contact us there;</li>
+            <li>
+              Google, {advertising.enabled ? 'which serves the advertisements on this website' : 'once advertising is active'}{' '}
+              (see &ldquo;Advertising&rdquo; below).
+            </li>
           </ul>
         </li>
         <li>
@@ -123,44 +127,70 @@ export default async function PrivacyPolicyPage() {
 
       <h2>Cookies and similar technologies</h2>
       <p>
-        This website does not use cookies to track visitors.
-        {!advertising.enabled && ' It does not show advertising.'} The anonymous statistics described above do not use
-        cookies. When you send a form, Cloudflare Turnstile checks your browser to tell people from automated programs; it
-        may process technical information about your device and browser for that check. Our staff sign-in uses a cookie that
-        only applies to the private administration area.
+        Cookies are small files a website stores in your browser. Similar technologies include pixels, local storage and
+        identifiers that recognise a browser or device.
+      </p>
+      <p>
+        {advertising.enabled
+          ? 'Apart from the advertising cookies described under "Advertising" below, this website does not use cookies to track visitors.'
+          : 'This website does not currently use cookies to track visitors or for advertising.'}{' '}
+        The anonymous statistics described above do not use cookies. When you send a form, Cloudflare Turnstile checks your
+        browser to tell people from automated programs; it may process technical information about your device and browser
+        for that check. Our staff sign-in uses a cookie that only applies to the private administration area.
       </p>
       <p>
         Photographs on some pages load from Unsplash&apos;s image service, which receives the technical information any
         website receives when your browser downloads an image (such as your IP address).
       </p>
 
-      {advertising.enabled && (
-        <>
-          <h2>Advertising</h2>
-          <p>
-            Some pages show advertisements served by Google AdSense. Third-party vendors, including Google, use cookies to
-            serve ads based on your previous visits to this website or other websites. Google&apos;s use of advertising
-            cookies enables it and its partners to serve ads to you based on your visits to this and other sites on the
-            internet.
-          </p>
-          <p>
-            You can opt out of personalised advertising by visiting Google&apos;s{' '}
-            <a href="https://adssettings.google.com" rel="noopener" target="_blank">
-              Ads Settings
-            </a>
-            , or opt out of some third-party vendors&apos; use of cookies for personalised advertising at{' '}
-            <a href="https://www.aboutads.info" rel="noopener" target="_blank">
-              www.aboutads.info
-            </a>
-            . Google explains how it uses information from sites that use its services at{' '}
-            <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">
-              policies.google.com/technologies/partner-sites
-            </a>
-            .
-          </p>
-          <p>Advertisements are provided by Google. They are not job vacancies and are not endorsed by Job Link Uganda.</p>
-        </>
+      {/* Always shown, so visitors (and Google's review) can read how advertising
+          works here before any ad appears. The wording follows advertising.enabled
+          in config/legal.ts: never claim ads are running before they are. */}
+      <h2>Advertising</h2>
+      {advertising.enabled ? (
+        <p>Some pages show advertisements served by Google AdSense, which helps keep this website free for job seekers.</p>
+      ) : (
+        <p>
+          We plan to show advertisements from Google AdSense on some pages, to help keep this website free for job seekers.{' '}
+          <strong>At the moment no advertisements are shown on this website and no advertising cookies are set.</strong> The
+          rest of this section explains how advertising will work once it starts; we will update the date at the top of this
+          policy when it does.
+        </p>
       )}
+      <p>
+        {advertising.enabled ? 'Google' : 'When advertising is active, Google'} and other third-party vendors use cookies and
+        similar technologies to serve ads based on your previous visits to this website or other websites. Google&apos;s use
+        of advertising cookies enables it and its partners to serve ads to you based on your visits to this and other sites
+        on the internet. These technologies can also be used to measure how ads perform and to limit how often you see the
+        same ad.
+      </p>
+      <p>
+        Ads can be personalised (chosen using information such as your previous browsing) or non-personalised (chosen using
+        general information such as the page you are reading and your approximate location). Where the law requires your
+        consent before personalised advertising cookies are used, for example for visitors in the European Economic Area and
+        the United Kingdom, you will be asked for it, and you can refuse or change your choice.
+      </p>
+      <p>
+        You can opt out of personalised advertising from Google at any time in{' '}
+        <a href="https://adssettings.google.com" rel="noopener" target="_blank">
+          Google&apos;s Ads Settings
+        </a>
+        , and opt out of some third-party vendors&apos; use of cookies for personalised advertising at{' '}
+        <a href="https://www.aboutads.info" rel="noopener" target="_blank">
+          www.aboutads.info
+        </a>
+        . You can also block or delete cookies in your browser settings. Google explains how it uses information from
+        websites that use its services at{' '}
+        <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">
+          policies.google.com/technologies/partner-sites
+        </a>
+        .
+      </p>
+      <p>
+        Advertisements are chosen and provided by Google, not by Job Link Uganda. They are never job vacancies, and showing an
+        advertisement does not mean we endorse the product, service or employer in it. Our own vacancies are always clearly
+        published as Job Link Uganda vacancies.
+      </p>
 
       <h2>How long we keep it</h2>
       <p>

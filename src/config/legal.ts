@@ -9,7 +9,7 @@
  * Update `lastUpdated` whenever the text of a page changes, and only then.
  */
 export const legal = {
-  privacy: { lastUpdated: '2026-12-01' },
+  privacy: { lastUpdated: '2026-12-15' },
   terms: { lastUpdated: '2026-12-01' },
   /** How long employer enquiries are kept. REQUIRES BUSINESS INPUT; null until decided. */
   enquiryRetention: null as string | null,
