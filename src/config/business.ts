@@ -55,7 +55,7 @@ export const business: BusinessIdentity = {
     domesticRecruitment: null, // REQUIRES BUSINESS INPUT
     externalRecruitment: null, // REQUIRES BUSINESS INPUT — keep null until verified documentation is supplied
   },
-  pdpoRegistration: null, // REQUIRES BUSINESS INPUT
+  pdpoRegistration: { number: 'PDPO-202612-1222', validUntil: '2027-12-10' }, // Supplied by the business 2026-12-24; renew before it expires
   fees: {
     candidates: null, // REQUIRES BUSINESS INPUT
     employers: null, // REQUIRES BUSINESS INPUT

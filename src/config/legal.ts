@@ -9,12 +9,14 @@
  * Update `lastUpdated` whenever the text of a page changes, and only then.
  */
 export const legal = {
-  privacy: { lastUpdated: '2026-12-15' },
+  privacy: { lastUpdated: '2026-12-24' },
   terms: { lastUpdated: '2026-12-01' },
   /** How long employer enquiries are kept. REQUIRES BUSINESS INPUT; null until decided. */
   enquiryRetention: null as string | null,
   /** How long CVs and job applications sent by email or WhatsApp are kept. REQUIRES BUSINESS INPUT. */
   applicationRetention: null as string | null,
+  /** How long paid registration forms and their uploads are kept. REQUIRES BUSINESS INPUT; null until decided. */
+  registrationRetention: null as string | null,
 }
 
 /**

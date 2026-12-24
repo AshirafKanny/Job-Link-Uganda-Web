@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { LegalPage } from '@/components/layout/LegalPage'
 import { business } from '@/config/business'
+import { candidateRegistration } from '@/config/candidate-registration'
+import { candidateRegistrationEnabled } from '@/config/features'
+import { formatUgx } from '@/content/training'
 import { advertising, legal } from '@/config/legal'
 import { settingsRepo } from '@/data'
 import { routes } from '@/lib/routes'
@@ -56,15 +59,34 @@ export default async function PrivacyPolicyPage() {
       </p>
       <h3>Job applications and questions from job seekers</h3>
       <p>
-        This website does not have an online application form and does not store CVs. Vacancies explain how to apply,
+        This website does not have an online application form for vacancies{!candidateRegistrationEnabled && ' and does not store CVs'}. Vacancies explain how to apply,
         usually by sending a CV to our email address or by contacting us on WhatsApp or by phone. When you do, we receive
         what you choose to send: typically your name, contact details, CV, work history, education, certificates and
         references.
       </p>
       <p>
         Please send only what the vacancy asks for. Do not send your national ID number, bank details or medical
-        information unless an employer formally requests them at a later stage and you have confirmed the request with us.
+        information by email or WhatsApp unless an employer formally requests them at a later stage and you have confirmed
+        the request with us.{candidateRegistrationEnabled && ' The registration form described below is the one exception: it asks for the details it needs, and you upload it through the secure page, not by email.'}
       </p>
+      {candidateRegistrationEnabled && (
+        <>
+          <h3>Candidate registration form (paid)</h3>
+          <p>
+            You can pay {formatUgx(candidateRegistration.price)} through Pesapal to download our candidate registration form. To
+            set that up we collect your name, phone number and, if you give one, your email address, and we keep the payment
+            status, amount, payment method and Pesapal&apos;s confirmation reference. Pesapal collects your card or
+            mobile-money details on its own page; we never see or store them.
+          </p>
+          <p>
+            You then print and fill in the form and upload a scan or photo of it (PDF, JPG or PNG). The completed form can
+            include sensitive personal information, such as your national ID number, date of birth, contact details and
+            referees. The files are stored in a private store that is not reachable from any public page, and are opened only
+            by authorised Job Link Uganda staff, through links that expire within minutes. The fee is for the form only and
+            does not guarantee a job.
+          </p>
+        </>
+      )}
       <h3>Visits to this website</h3>
       <p>
         We keep anonymous visit statistics: which pages are viewed, the type of device, and the website that referred the
@@ -104,11 +126,16 @@ export default async function PrivacyPolicyPage() {
         <li>
           <strong>Service providers</strong> that run parts of our service for us, and only to do that:
           <ul>
-            <li>Vercel, which hosts this website;</li>
-            <li>Neon, which provides the database where enquiries are stored;</li>
+            <li>Contabo, which provides the server that hosts this website and the database where enquiries are stored;</li>
             <li>Resend, which sends the email copy of each enquiry to our inbox and, if you give an email address, a short confirmation to you;</li>
             <li>Zoho, which provides our business email inbox;</li>
-            <li>Cloudflare, which checks that form submissions come from a person (Turnstile) and stores images used on the website;</li>
+            <li>
+              Cloudflare, which checks that form submissions come from a person (Turnstile), stores images used on the
+              website{candidateRegistrationEnabled && <> and, in a private store, the registration forms you upload</>};
+            </li>
+            {candidateRegistrationEnabled && (
+              <li>Pesapal, which takes the registration form payment (card or mobile money) on its own payment page;</li>
+            )}
             <li>WhatsApp (Meta), if you choose to contact us there;</li>
             <li>
               Google, {advertising.enabled ? 'which serves the advertisements on this website' : 'once advertising is active'}{' '}
@@ -201,6 +228,12 @@ export default async function PrivacyPolicyPage() {
         {legal.applicationRetention ??
           'We keep job applications only for as long as needed to fill the vacancy you applied for. If you would like us to keep your CV for future vacancies, or to delete it sooner, tell us.'}
       </p>
+      {candidateRegistrationEnabled && (
+        <p>
+          {legal.registrationRetention ??
+            'We keep registration forms and their payment records only for as long as needed to process your registration and while you remain registered with us. Tell us if you would like yours deleted sooner.'}
+        </p>
+      )}
       <p>Anonymous visit statistics contain no personal information.</p>
 
       <h2>How we protect it</h2>
