@@ -1,3 +1,4 @@
+import { candidateRegistrationEnabled } from '@/config/features'
 import { categorySlugs, routes, serviceSlugs } from '@/lib/routes'
 
 /**
@@ -7,11 +8,19 @@ import { categorySlugs, routes, serviceSlugs } from '@/lib/routes'
  */
 export type NavItem = { label: string; href: string; description?: string }
 
+/** The paid registration form. Listed only while that feature is switched on. */
+const getTheForm: NavItem[] = candidateRegistrationEnabled
+  ? [{ label: 'Get the Form', href: routes.candidateRegistration() }]
+  : []
+
 export const mainNav: NavItem[] = [
   { label: 'Jobs', href: routes.jobs() },
-  { label: 'Recruitment Services', href: routes.services() },
+  // The header row is full at desktop widths: with the extra "Get the Form" link the
+  // longest label is shortened so nothing wraps or overflows.
+  { label: candidateRegistrationEnabled ? 'Services' : 'Recruitment Services', href: routes.services() },
   { label: 'Training', href: routes.hospitalityTraining() },
   { label: 'For Job Seekers', href: routes.forJobSeekers() },
+  ...getTheForm,
   { label: 'Career Resources', href: routes.careerResources() },
   { label: 'About', href: routes.about() },
   { label: 'Contact', href: routes.contact() },
@@ -30,6 +39,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
       { label: 'Hospitality jobs', href: routes.jobCategory(categorySlugs.hospitality) },
       { label: 'Hospitality training courses', href: routes.hospitalityTraining() },
       { label: 'Guide for job seekers', href: routes.forJobSeekers() },
+      ...getTheForm.map((item) => ({ ...item, label: 'Get the registration form' })),
       { label: 'Career resources', href: routes.careerResources() },
     ],
   },
