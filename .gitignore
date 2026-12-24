@@ -15,3 +15,15 @@ npm-debug.log*
 .vercel
 .qa/
 .backups/
+
+# graphify knowledge graph
+graphify-out/
+
+# Candidate registration uploads in local development (production uses a private R2 bucket)
+.private-uploads/
+
+# The paid registration form must never be public (this repository is public).
+# Production serves it from the private R2 bucket (forms/...).
+/private/candidate-registration/*.docx
+/private/candidate-registration/*.pdf
+/Job_Link_Uganda_Candidate_Registration_Form*.docx

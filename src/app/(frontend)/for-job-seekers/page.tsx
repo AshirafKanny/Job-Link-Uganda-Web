@@ -9,6 +9,9 @@ import { ArrowLink, ButtonLink } from '@/components/ui/Button'
 import { Photo } from '@/components/ui/Photo'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { business } from '@/config/business'
+import { candidateRegistration } from '@/config/candidate-registration'
+import { candidateRegistrationEnabled } from '@/config/features'
+import { formatUgx } from '@/content/training'
 import { jobSeekerSteps } from '@/content/recruitment'
 import { articlesRepo, settingsRepo } from '@/data'
 import { loadJobBrowseData } from '@/lib/jobs-browse'
@@ -104,6 +107,20 @@ export default async function ForJobSeekersPage() {
             <p className="mt-8 border-l-4 border-brand-yellow bg-surface p-5" data-aos="fade-up">
               <strong>Fees:</strong> {business.fees.candidates}
             </p>
+          )}
+          {candidateRegistrationEnabled && (
+            <div className="mt-8 flex flex-col gap-4 border-l-4 border-brand-red bg-surface p-6 sm:flex-row sm:items-center sm:justify-between" data-aos="fade-up">
+              <div>
+                <h3 className="text-lg font-bold">Register with Job Link Uganda</h3>
+                <p className="mt-1 text-ink-muted">
+                  Get the candidate registration form online for {formatUgx(candidateRegistration.price)}, fill it in and upload it. The
+                  fee is for the form only and does not guarantee a job.
+                </p>
+              </div>
+              <ButtonLink href={routes.candidateRegistration()} arrow className="shrink-0">
+                Get the registration form
+              </ButtonLink>
+            </div>
           )}
         </div>
       </section>

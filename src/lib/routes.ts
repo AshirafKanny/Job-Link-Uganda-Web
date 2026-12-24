@@ -20,6 +20,11 @@ export const routes = {
     `/jobs/category/${categorySlug}/location/${locationSlug}`,
   job: (job: Pick<Job, 'ref' | 'title' | 'location'>) => `/jobs/${jobSlug(job)}`,
   forJobSeekers: () => '/for-job-seekers',
+  /** Paid candidate registration form (feature-gated). */
+  candidateRegistration: () => '/candidate-registration',
+  /** A candidate's private page: payment status, form download and upload. Never indexed. */
+  registrationAccess: (token: string) => `/candidate-registration/access/${token}`,
+  registrationRecover: () => '/candidate-registration/recover',
 
   // Employers (the recruitment-services hub doubles as the employer hub)
   services: () => '/recruitment-services',

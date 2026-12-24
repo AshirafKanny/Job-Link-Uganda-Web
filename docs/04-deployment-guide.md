@@ -87,6 +87,12 @@ git push
 
 ---
 
+### Later: private storage for candidate registration forms
+
+The paid candidate registration form needs a **second, private** bucket (`joblink-candidate-documents`) in this same Cloudflare account, plus Pesapal keys. Steps: `docs/candidate-registration.md` → *Setup*.
+
+---
+
 ## Step 3: Create spam protection (Cloudflare Turnstile)
 
 1. In the Cloudflare dashboard open **Turnstile → Add widget**.

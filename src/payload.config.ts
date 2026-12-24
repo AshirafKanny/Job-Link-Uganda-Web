@@ -16,6 +16,7 @@ import { Jobs } from './cms/collections/Jobs'
 import { Media } from './cms/collections/Media'
 import { storageCheckEndpoint } from './cms/endpoints/storage-check'
 import { PasteTablesFeature } from './cms/lexical/paste-tables/feature.server'
+import { CandidateRegistrations } from './cms/collections/private/CandidateRegistrations'
 import { candidateCollections } from './cms/collections/private/candidates'
 import { Employers } from './cms/collections/private/Employers'
 import { PageViews } from './cms/collections/private/PageViews'
@@ -134,6 +135,8 @@ export default buildConfig({
     // Private records
     Employers,
     RecruitmentRequests,
+    // Always registered (stable schema); hidden in the admin while its feature gate is off.
+    CandidateRegistrations,
     PageViews,
     ...(features.candidateSystem ? candidateCollections : []),
     // Staff

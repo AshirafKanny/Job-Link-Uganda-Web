@@ -230,6 +230,19 @@ The form has spam protection built in. If one person sends more than 5 enquiries
 
 ---
 
+## 9a. Candidate registrations (paid registration form)
+
+Once switched on, **Private records → Candidate registrations** lists every job seeker who paid for the registration form. Each record shows the payment (checked with Pesapal), the uploaded pages under **Uploaded documents** and a **Registration status**.
+
+- Click **Open** to view a file. Every opening is recorded in the **Document access log**, so open files only when you need them, and never save copies to shared or personal devices.
+- Set **Needs correction** and write a **Message to the candidate** to let them re-upload; they see the message on their private page.
+- If a candidate lost their link, they can get a new one at `/candidate-registration/recover` with their reference and phone number.
+- Deleting a record (admins only) also deletes the uploaded files. Do this when someone asks for their data to be removed.
+
+Details and setup: `docs/candidate-registration.md`.
+
+---
+
 ## 10. What is locked, and why
 
 These are switched off on purpose, to keep Job Link Uganda compliant:

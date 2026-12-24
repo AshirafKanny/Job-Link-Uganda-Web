@@ -102,6 +102,7 @@ Defined in `src/config/features.ts`. A gate that is off removes the capability e
 | **Overseas recruitment** | `FEATURE_OVERSEAS_RECRUITMENT=true` **and** a non-expired licence in `business.licences.externalRecruitment` | Locations must be `UG` (a non-UG country code is rejected with an explicit error). The job location picker only offers UG locations. The data layer filters `location.countryCode = UG` on every public query. `/overseas-jobs` will not exist |
 | **Candidate system** | `FEATURE_CANDIDATE_SYSTEM=true` **and** `business.pdpoRegistration` set | No candidate/application collections or endpoints. The "Apply online" option is hidden. JobPosting `directApply` is false. Config refuses to start if the flag is on but the system isn't implemented |
 | **Employer enquiries** | `FEATURE_EMPLOYER_ENQUIRIES=true` | Recruitment-request form not rendered (Phase 3) |
+| **Candidate registration** (paid form) | `FEATURE_CANDIDATE_REGISTRATION=true` **and** `business.pdpoRegistration` set (PDPO check waived in `next dev` only) | `/candidate-registration` pages 404; the `candidate-registrations` collection stays in the schema (stable migrations) but is hidden in the admin. Pesapal payments, private R2 uploads: see `docs/candidate-registration.md` |
 
 Planned candidate design (for Phase 5, once cleared): see `src/cms/collections/private/candidates.ts`.
 

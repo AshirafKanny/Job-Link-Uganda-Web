@@ -34,6 +34,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Self-hosted on the VPS: GitHub Actions builds once and ships only
+  // .next/standalone (plus static assets) in a small Docker image.
+  output: 'standalone',
   // The local dev URL is 127.0.0.1 (see README); allow its hot-reload connection.
   allowedDevOrigins: ['127.0.0.1'],
   experimental: {
@@ -41,13 +44,30 @@ const nextConfig: NextConfig = {
     globalNotFound: true,
   },
   trailingSlash: false,
+  // The paid registration form lives outside /public (it must not be freely
+  // downloadable), so the routes that read it need it bundled explicitly.
+  outputFileTracingIncludes: {
+    '/candidate-registration/**': ['./private/candidate-registration/**/*'],
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/images/**' }],
     remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }],
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // A candidate's private page carries its access token in the URL: never
+      // send it to other sites as a referrer, never index it.
+      {
+        source: '/candidate-registration/access/:path*',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Cache-Control', value: 'private, no-store' },
+        ],
+      },
+    ]
   },
   async redirects() {
     // Production only: send any *.vercel.app alias to the real domain so search

@@ -30,7 +30,7 @@ export function formatKampalaDateTime(date: Date): string {
 
 type Row = { label: string; value: string | null | undefined; multiline?: boolean }
 
-type Layout = {
+export type Layout = {
   siteUrl: string
   /** Small heading above the title, e.g. "New employer enquiry". */
   eyebrow: string
@@ -41,7 +41,7 @@ type Layout = {
   footerNote: string
 }
 
-function renderHtml({ siteUrl, eyebrow, title, intro, rows = [], action, footerNote }: Layout): string {
+export function renderHtml({ siteUrl, eyebrow, title, intro, rows = [], action, footerNote }: Layout): string {
   const body = rows
     .filter((r) => r.value)
     .map(
@@ -80,7 +80,7 @@ function renderHtml({ siteUrl, eyebrow, title, intro, rows = [], action, footerN
 </body></html>`
 }
 
-function renderText({ siteUrl, eyebrow, title, intro, rows = [], action, footerNote }: Layout): string {
+export function renderText({ siteUrl, eyebrow, title, intro, rows = [], action, footerNote }: Layout): string {
   const rule = '----------------------------------------'
   const lines = [rule, BRAND.name.toUpperCase(), eyebrow, rule, '', title]
   if (intro) lines.push('', intro)

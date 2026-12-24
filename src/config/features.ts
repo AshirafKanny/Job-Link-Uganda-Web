@@ -27,8 +27,20 @@ export const candidateSystemEnabled = envFlag('FEATURE_CANDIDATE_SYSTEM') && bus
 /** Employer recruitment-request form (Phase 3). */
 export const employerEnquiriesEnabled = envFlag('FEATURE_EMPLOYER_ENQUIRIES')
 
+/**
+ * Paid candidate registration form: job seekers pay through Pesapal, download
+ * the blank form, and upload the completed, scanned form. The scans hold NIN,
+ * date of birth, contacts and references, so production also needs confirmed
+ * PDPO registration. Local development waives the PDPO check so the flow can
+ * be tested with dummy data (preview and production builds never do).
+ */
+export const candidateRegistrationEnabled =
+  envFlag('FEATURE_CANDIDATE_REGISTRATION') &&
+  (business.pdpoRegistration !== null || process.env.NODE_ENV === 'development')
+
 export const features = {
   overseasRecruitment: overseasRecruitmentEnabled,
   candidateSystem: candidateSystemEnabled,
   employerEnquiries: employerEnquiriesEnabled,
+  candidateRegistration: candidateRegistrationEnabled,
 } as const

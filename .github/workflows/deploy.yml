@@ -1,0 +1,144 @@
+# Builds the site on GitHub's runners and ships it to the VPS.
+#
+#   1. checks (lint, types, tests)
+#   2. opens an SSH tunnel to the production Postgres on the VPS
+#      (the deploy key can ONLY open that one tunnel: no shell, no commands)
+#   3. `npm run ci`: apply migrations, verify them, `next build`
+#      (the build pre-renders pages from the live database)
+#   4. packages .next/standalone into a Docker image and pushes it to GHCR
+#   5. asks Coolify to pull the new image and restart the app
+#
+# The VPS never builds: it only pulls the finished image.
+#
+# Settings > Secrets and variables > Actions
+#   secrets:
+#     VPS_TUNNEL_KEY        private half of the tunnel-only deploy key
+#     VPS_KNOWN_HOSTS       the VPS host key line (pins the server's identity)
+#     BUILD_DATABASE_URL    postgres://joblink:<password>@127.0.0.1:5432/joblink (through the tunnel)
+#     PAYLOAD_SECRET        same value as in Coolify
+#     S3_BUCKET, S3_ENDPOINT, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY   public media bucket (R2)
+#     COOLIFY_WEBHOOK       deploy URL of the Coolify app
+#     COOLIFY_TOKEN         Coolify API token with deploy permission
+#   variables (they end up in the page output, so they must match Coolify's values):
+#     NEXT_PUBLIC_SITE_URL, SITE_INDEXABLE, NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+#     FEATURE_OVERSEAS_RECRUITMENT, FEATURE_CANDIDATE_SYSTEM,
+#     FEATURE_EMPLOYER_ENQUIRIES, FEATURE_CANDIDATE_REGISTRATION
+# Runtime-only secrets (RESEND_API_KEY, TURNSTILE_SECRET_KEY, PESAPAL_*, R2_*)
+# live in Coolify only and are never baked into the image.
+
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+# Never run two deploys at once (both would migrate the same database).
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+
+    env:
+      NODE_OPTIONS: --no-deprecation
+      DATABASE_URL: ${{ secrets.BUILD_DATABASE_URL }}
+      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+      S3_BUCKET: ${{ secrets.S3_BUCKET }}
+      S3_REGION: auto
+      S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+      S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+      S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+      SITE_INDEXABLE: ${{ vars.SITE_INDEXABLE }}
+      FEATURE_OVERSEAS_RECRUITMENT: ${{ vars.FEATURE_OVERSEAS_RECRUITMENT }}
+      FEATURE_CANDIDATE_SYSTEM: ${{ vars.FEATURE_CANDIDATE_SYSTEM }}
+      FEATURE_EMPLOYER_ENQUIRIES: ${{ vars.FEATURE_EMPLOYER_ENQUIRIES }}
+      FEATURE_CANDIDATE_REGISTRATION: ${{ vars.FEATURE_CANDIDATE_REGISTRATION }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Checks
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test
+
+      - name: Open tunnel to the production database
+        env:
+          VPS_TUNNEL_KEY: ${{ secrets.VPS_TUNNEL_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_TUNNEL_KEY" > ~/.ssh/tunnel_key
+          chmod 600 ~/.ssh/tunnel_key
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # -N: no remote command (the key forbids one anyway). The server only
+          # permits forwarding to its own 127.0.0.1:5433, the joblink Postgres.
+          ssh -i ~/.ssh/tunnel_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
+            -f -N -L 127.0.0.1:5432:127.0.0.1:5433 kiwana@207.180.249.87
+          for i in $(seq 1 20); do
+            if (exec 3<>/dev/tcp/127.0.0.1/5432) 2>/dev/null; then echo "Tunnel is up"; exit 0; fi
+            sleep 1
+          done
+          echo "::error::The database tunnel did not open"; exit 1
+
+      # payload migrate -> assert every migration is applied -> next build.
+      # If anything fails here, nothing is deployed and the live site stays as it was.
+      - name: Migrate and build
+        run: npm run ci
+
+      - name: Close tunnel
+        if: always()
+        run: |
+          pkill -f 'tunnel_key' || true
+          rm -f ~/.ssh/tunnel_key
+
+      - name: Image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Package and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+
+      - name: Deploy on the VPS (Coolify pulls the new image)
+        env:
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 60 --request POST "$COOLIFY_WEBHOOK" \
+            --header "Authorization: Bearer $COOLIFY_TOKEN"

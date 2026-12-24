@@ -4,6 +4,7 @@ import * as migration_20261002_134237_training_enquiries from './20261002_134237
 import * as migration_20261014_220356_media_storage_object_key from './20261014_220356_media_storage_object_key';
 import * as migration_20261019_215913_casual_event_staffing from './20261019_215913_casual_event_staffing';
 import * as migration_20261212_075157_job_street_address from './20261212_075157_job_street_address';
+import * as migration_20261223_205937_candidate_registrations from './20261223_205937_candidate_registrations';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261212_075157_job_street_address.up,
     down: migration_20261212_075157_job_street_address.down,
-    name: '20261212_075157_job_street_address'
+    name: '20261212_075157_job_street_address',
+  },
+  {
+    up: migration_20261223_205937_candidate_registrations.up,
+    down: migration_20261223_205937_candidate_registrations.down,
+    name: '20261223_205937_candidate_registrations'
   },
 ];

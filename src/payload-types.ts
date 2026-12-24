@@ -76,6 +76,7 @@ export interface Config {
     media: Media;
     employers: Employer;
     'recruitment-requests': RecruitmentRequest;
+    'candidate-registrations': CandidateRegistration;
     'page-views': PageView;
     users: User;
     redirects: Redirect;
@@ -95,6 +96,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     employers: EmployersSelect<false> | EmployersSelect<true>;
     'recruitment-requests': RecruitmentRequestsSelect<false> | RecruitmentRequestsSelect<true>;
+    'candidate-registrations': CandidateRegistrationsSelect<false> | CandidateRegistrationsSelect<true>;
     'page-views': PageViewsSelect<false> | PageViewsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -588,16 +590,89 @@ export interface RecruitmentRequest {
   createdAt: string;
 }
 /**
+ * Job seekers who paid for the registration form, and the completed forms they uploaded. Contains sensitive personal data: open documents only when needed.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "page-views".
+ * via the `definition` "candidate-registrations".
  */
-export interface PageView {
+export interface CandidateRegistration {
   id: number;
-  path: string;
-  jobRef?: string | null;
-  visitorId: string;
-  referrerHost?: string | null;
-  device: 'mobile' | 'tablet' | 'desktop';
+  /**
+   * Quoted by the candidate. Printed on their receipt.
+   */
+  reference: string;
+  /**
+   * "Needs correction" lets the candidate upload again and shows them your message below.
+   */
+  reviewStatus:
+    'awaiting-payment' | 'awaiting-form' | 'submitted' | 'in-review' | 'needs-correction' | 'approved' | 'rejected';
+  /**
+   * Shown on the candidate’s private page, e.g. what to correct. Do not include other people’s details.
+   */
+  messageToCandidate?: string | null;
+  /**
+   * Staff only.
+   */
+  internalNotes?: string | null;
+  fullName: string;
+  phone: string;
+  email?: string | null;
+  /**
+   * Confirmed what the payment is for and agreed to the privacy policy at checkout.
+   */
+  consent: boolean;
+  submittedAt?: string | null;
+  documents?:
+    | {
+        key: string;
+        filename: string;
+        contentType: string;
+        size: number;
+        uploadedAt: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Filled in from Pesapal. The status is checked with Pesapal, never taken from the browser.
+   */
+  payment: {
+    status: 'pending' | 'paid' | 'failed' | 'reversed';
+    amount: number;
+    currency: string;
+    paidAt?: string | null;
+    method?: string | null;
+    /**
+     * Masked by Pesapal.
+     */
+    account?: string | null;
+    confirmationCode?: string | null;
+    merchantReference?: string | null;
+    orderTrackingId?: string | null;
+    attempts?: number | null;
+    statusDescription?: string | null;
+    /**
+     * Set when Pesapal reported a payment that did not match the order.
+     */
+    problem?: string | null;
+    lastCheckedAt?: string | null;
+    receiptEmailedAt?: string | null;
+    /**
+     * sandbox (test) or live.
+     */
+    environment?: string | null;
+  };
+  accessTokenHash: string;
+  /**
+   * Every time a staff member opened an uploaded document.
+   */
+  accessLog?:
+    | {
+        user?: (number | null) | User;
+        action?: string | null;
+        at?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -631,6 +706,20 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-views".
+ */
+export interface PageView {
+  id: number;
+  path: string;
+  jobRef?: string | null;
+  visitorId: string;
+  referrerHost?: string | null;
+  device: 'mobile' | 'tablet' | 'desktop';
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -719,6 +808,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'recruitment-requests';
         value: number | RecruitmentRequest;
+      } | null)
+    | ({
+        relationTo: 'candidate-registrations';
+        value: number | CandidateRegistration;
       } | null)
     | ({
         relationTo: 'page-views';
@@ -1052,6 +1145,61 @@ export interface RecruitmentRequestsSelect<T extends boolean = true> {
         at?: T;
         detail?: T;
         providerId?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "candidate-registrations_select".
+ */
+export interface CandidateRegistrationsSelect<T extends boolean = true> {
+  reference?: T;
+  reviewStatus?: T;
+  messageToCandidate?: T;
+  internalNotes?: T;
+  fullName?: T;
+  phone?: T;
+  email?: T;
+  consent?: T;
+  submittedAt?: T;
+  documents?:
+    | T
+    | {
+        key?: T;
+        filename?: T;
+        contentType?: T;
+        size?: T;
+        uploadedAt?: T;
+        id?: T;
+      };
+  payment?:
+    | T
+    | {
+        status?: T;
+        amount?: T;
+        currency?: T;
+        paidAt?: T;
+        method?: T;
+        account?: T;
+        confirmationCode?: T;
+        merchantReference?: T;
+        orderTrackingId?: T;
+        attempts?: T;
+        statusDescription?: T;
+        problem?: T;
+        lastCheckedAt?: T;
+        receiptEmailedAt?: T;
+        environment?: T;
+      };
+  accessTokenHash?: T;
+  accessLog?:
+    | T
+    | {
+        user?: T;
+        action?: T;
+        at?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

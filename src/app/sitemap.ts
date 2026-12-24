@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { candidateRegistrationEnabled } from '@/config/features'
 import { absoluteUrl } from '@/config/site'
 import { articlesRepo, jobsRepo, servicesRepo, taxonomyRepo } from '@/data'
 import { loadJobBrowseData } from '@/lib/jobs-browse'
@@ -30,6 +31,8 @@ const STATIC_PATHS = [
   routes.casualStaffing(),
   routes.hospitalityTraining(),
   routes.forJobSeekers(),
+  // Feature-gated: listed only while the page exists.
+  ...(candidateRegistrationEnabled ? [routes.candidateRegistration()] : []),
   routes.howItWorks(),
   routes.recruitmentSafety(),
   routes.careerResources(),

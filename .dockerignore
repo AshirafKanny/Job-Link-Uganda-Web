@@ -1,0 +1,10 @@
+# The image is assembled from build output only (see Dockerfile).
+*
+!.next/standalone
+!.next/static
+!public
+
+# Never ship env files or local data, even if a build copied them in.
+.next/standalone/.env*
+.next/standalone/.private-uploads
+.next/standalone/.dev-db
