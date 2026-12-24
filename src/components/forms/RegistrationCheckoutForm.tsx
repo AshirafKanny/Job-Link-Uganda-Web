@@ -146,11 +146,11 @@ export function RegistrationCheckoutForm({ priceLabel, turnstileSiteKey }: Props
         disabled={pending}
         className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-control bg-brand-red px-6 font-display text-base font-bold text-white transition-colors hover:bg-brand-red-dark disabled:opacity-70 sm:w-auto"
       >
-        {pending ? 'Connecting to Pesapal…' : `Pay ${priceLabel} with Pesapal`}
+        {pending ? 'Taking you to the payment page…' : `Pay ${priceLabel} online`}
         {!pending && <Icon name="arrow-right" size={18} />}
       </button>
       <p className="text-sm text-ink-subtle">
-        You will pay on Pesapal’s secure page with Mobile Money or a card, then come back here to download the form.
+        Pay with MTN or Airtel Mobile Money, or a bank card, on a secure payment page (run by our payment partner, Pesapal). You then come straight back here to download the form.
       </p>
     </form>
   )

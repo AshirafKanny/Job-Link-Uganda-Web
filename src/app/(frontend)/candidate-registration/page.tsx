@@ -25,7 +25,7 @@ export const metadata: Metadata = buildMetadata({
 })
 
 const steps = [
-  { title: `Pay ${price}`, text: 'Pay securely through Pesapal with Mobile Money or a card.' },
+  { title: `Pay ${price}`, text: 'Pay securely online with MTN or Airtel Mobile Money, or a bank card.' },
   { title: 'Download the form', text: 'Straight after payment you get a private page to download the form. We also email you the link.' },
   { title: 'Print and fill it in', text: 'Complete every section clearly in pen, attach a recent passport photo, and sign the declaration.' },
   { title: 'Scan and upload', text: 'Scan the pages, or take clear, well-lit photos of each page, and upload them on your private page.' },
@@ -51,7 +51,7 @@ export default function CandidateRegistrationPage() {
           <h2 id="pay-heading" className="text-2xl font-extrabold">
             Get the form
           </h2>
-          <p className="mt-2 mb-8 text-ink-muted">Enter your details, then pay on Pesapal’s secure page.</p>
+          <p className="mt-2 mb-8 text-ink-muted">Enter your details, then pay online with Mobile Money or a card.</p>
           {pesapalConfigured() ? (
             <RegistrationCheckoutForm priceLabel={price} turnstileSiteKey={turnstileEnabled ? turnstileSiteKey : null} />
           ) : (

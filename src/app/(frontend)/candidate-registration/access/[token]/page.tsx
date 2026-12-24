@@ -94,7 +94,7 @@ export default async function RegistrationAccessPage({ params, searchParams }: P
       <Shell title={failed ? 'Your payment was not completed' : 'Waiting for your payment'} notice={notice}>
         <p className="text-ink-muted">
           {failed
-            ? `Hello ${name}, Pesapal reported that the payment did not go through. No form has been released yet. You can try again below.`
+            ? `Hello ${name}, your payment did not go through. No form has been released yet. You can try again below.`
             : `Hello ${name}, we have not received confirmation of your ${price} payment yet. Mobile Money payments can take a minute or two to confirm.`}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
