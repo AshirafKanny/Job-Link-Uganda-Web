@@ -3,8 +3,16 @@
 Since December 2026 the site runs on the company VPS instead of Vercel. The
 database moved from Neon to Postgres on the same VPS.
 
+Builds run on the fork **`kiwanacollins/Job-Link-Uganda-Web`** (git remote
+`deploy`), because GitHub Actions is locked on the original
+`AshirafKanny/Job-Link-Uganda-Web` account (billing). Push to both:
+
+```bash
+git push origin main && git push deploy main
 ```
-git push main ──► GitHub Actions ──► GHCR image ──► Coolify pulls + restarts
+
+```
+git push deploy main ──► GitHub Actions ──► GHCR image ──► Coolify pulls + restarts
                     │  lint, types, tests
                     │  SSH tunnel ──► VPS Postgres (127.0.0.1:5433)
                     │  npm run ci  (migrate, check, next build)
@@ -19,9 +27,9 @@ server does not have to spare. Actions builds, the server only pulls.
 |---|---|
 | Workflow | `.github/workflows/deploy.yml` |
 | Runtime image | `Dockerfile` (+ `.dockerignore`): packages `.next/standalone` only |
-| Image | `ghcr.io/ashirafkanny/job-link-uganda-web:latest` (and `:<commit sha>`) |
+| Image | `ghcr.io/kiwanacollins/job-link-uganda-web:latest` (and `:<commit sha>`) |
 | App | Coolify project **Job Link Uganda** → `job-link-uganda-web` (Docker image app, port 3000, memory 768 MB, domains `www.joblinkuganda.com` + `joblinkuganda.com`, apex redirects to www) |
-| Database | Coolify service `job-link-uganda-db`: `postgres:17-alpine`, memory 384 MB, volume `joblink-pgdata`, published on **127.0.0.1:5433 only** (never public). The app reaches it as `postgres-vpeujracxrvhaugd77zcjtcj:5432` on the `coolify` network. |
+| Database | Coolify service `job-link-uganda-db`: `postgres:18-alpine` (same major version as Neon), memory 384 MB, volume `joblink-pg18`, published on **127.0.0.1:5433 only** (never public). The app reaches it as `postgres-vpeujracxrvhaugd77zcjtcj:5432` on the `coolify` network. |
 | Build-time DB access | A deploy key in the VPS `authorized_keys` restricted to `permitopen="127.0.0.1:5433"`, no shell, no commands. Its private half is the `VPS_TUNNEL_KEY` secret. |
 
 `next build` uses webpack (`next build --webpack` in `package.json`):
@@ -30,7 +38,7 @@ frontend layout ("next/font/google queries have exactly one entry").
 
 ## Configuration
 
-Build values (GitHub → Settings → Secrets and variables → Actions) are listed
+Build values (fork → Settings → Secrets and variables → Actions) are listed
 at the top of `deploy.yml`. Values that end up in rendered pages
 (`NEXT_PUBLIC_*`, `SITE_INDEXABLE`, `FEATURE_*`) must be identical in GitHub
 and in Coolify, because pages are pre-rendered at build time and re-rendered
