@@ -12,6 +12,10 @@ import { routes } from '@/lib/routes'
 import { turnstileEnabled, turnstileSiteKey } from '@/lib/security/turnstile'
 import { buildMetadata } from '@/lib/seo/metadata'
 
+// Rendered per request: whether payment is available depends on Pesapal keys that only
+// exist on the server at run time, not in the GitHub build that would pre-render the page.
+export const dynamic = 'force-dynamic'
+
 const price = formatUgx(candidateRegistration.price)
 
 export const metadata: Metadata = buildMetadata({
