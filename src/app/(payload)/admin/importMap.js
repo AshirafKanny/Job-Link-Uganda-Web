@@ -28,6 +28,7 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { RegistrationNewLink as RegistrationNewLink_9cbcf2af47559bd33f310acaa3949be2 } from '../../../cms/admin/registration/RegistrationNewLink'
 import { RegistrationDocuments as RegistrationDocuments_cccc0941499e74c6feaa06ca381992a9 } from '../../../cms/admin/registration/RegistrationDocuments'
 import { AdminIcon as AdminIcon_572905f1a53d6a2334efa5d914980112 } from '../../../cms/admin/graphics/AdminIcon'
 import { AdminLogo as AdminLogo_d9c2b3f001237646f0fb570e03241a8f } from '../../../cms/admin/graphics/AdminLogo'
@@ -67,6 +68,7 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "/cms/admin/registration/RegistrationNewLink#RegistrationNewLink": RegistrationNewLink_9cbcf2af47559bd33f310acaa3949be2,
   "/cms/admin/registration/RegistrationDocuments#RegistrationDocuments": RegistrationDocuments_cccc0941499e74c6feaa06ca381992a9,
   "/cms/admin/graphics/AdminIcon#AdminIcon": AdminIcon_572905f1a53d6a2334efa5d914980112,
   "/cms/admin/graphics/AdminLogo#AdminLogo": AdminLogo_d9c2b3f001237646f0fb570e03241a8f,

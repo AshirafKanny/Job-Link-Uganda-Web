@@ -9,9 +9,12 @@ import {
   generateReference,
   hashAccessToken,
   isKeyForRegistration,
+  normalizePaymentCode,
   normalizeReference,
+  PAYMENT_CODE_PATTERN,
   objectKeyFor,
   REFERENCE_PATTERN,
+  samePaymentCode,
   samePhone,
   splitName,
   uploadProblem,
@@ -33,6 +36,22 @@ describe('references and tokens', () => {
     expect(generateAccessToken()).not.toBe(token)
     expect(hashAccessToken(token)).toMatch(/^[0-9a-f]{64}$/)
     expect(hashAccessToken(token)).not.toContain(token)
+  })
+})
+
+describe('payment confirmation codes', () => {
+  it('accepts codes as people type them from an SMS', () => {
+    expect(normalizePaymentCode('  1234 5678 901 ')).toBe('12345678901')
+    expect(PAYMENT_CODE_PATTERN.test(normalizePaymentCode('MP240101.1234.A12345'))).toBe(true)
+    expect(PAYMENT_CODE_PATTERN.test('abc')).toBe(false)
+    expect(PAYMENT_CODE_PATTERN.test('<script>')).toBe(false)
+  })
+
+  it('compares ignoring case and spaces, and never matches a missing code', () => {
+    expect(samePaymentCode('QK7XB2LM9', 'qk7x b2lm9')).toBe(true)
+    expect(samePaymentCode('QK7XB2LM9', 'QK7XB2LM8')).toBe(false)
+    expect(samePaymentCode(null, '')).toBe(false)
+    expect(samePaymentCode('', '')).toBe(false)
   })
 })
 

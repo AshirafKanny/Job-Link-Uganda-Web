@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { after } from 'next/server'
 import { RegistrationUploader } from '@/components/forms/RegistrationUploader'
+import { SaveRegistrationLink } from '@/components/forms/SaveRegistrationLink'
 import { ArrowLink, Button, buttonClasses } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { candidateRegistration } from '@/config/candidate-registration'
@@ -12,7 +13,7 @@ import type { Registration } from '@/data/payload/registrations'
 import { registrationForToken } from '@/lib/candidate-registration/access'
 import { firstName } from '@/lib/candidate-registration/core'
 import { availableFormFormats, FORM_FORMATS } from '@/lib/candidate-registration/form-files'
-import { canUpload, sendPaidEmailOnce, syncPayment } from '@/lib/candidate-registration/service'
+import { accessUrl, canUpload, sendPaidEmailOnce, syncPayment } from '@/lib/candidate-registration/service'
 import { formatKampalaDateTime } from '@/lib/email/templates'
 import { routes } from '@/lib/routes'
 import { rateLimit } from '@/lib/security/rate-limit'
@@ -56,7 +57,7 @@ export default async function RegistrationAccessPage({ params, searchParams }: P
       <Shell title="This link is not valid">
         <p className="text-ink-muted">
           The link may be incomplete, or a newer link has replaced it. If you have paid for the registration form, you can get a new link
-          with your reference number and phone number.
+          with your phone number and your reference or Mobile Money transaction ID.
         </p>
         <ArrowLink href={routes.registrationRecover()} className="mt-5">
           Get a new link
@@ -97,6 +98,11 @@ export default async function RegistrationAccessPage({ params, searchParams }: P
             ? `Hello ${name}, your payment did not go through. No form has been released yet. You can try again below.`
             : `Hello ${name}, we have not received confirmation of your ${price} payment yet. Mobile Money payments can take a minute or two to confirm.`}
         </p>
+        <SaveRegistrationLink
+          url={accessUrl(token)}
+          reference={registration.reference}
+          reason="If you have paid, this page will release your form as soon as the payment is confirmed. Keep the link so you can come back to it."
+        />
         <div className="mt-6 flex flex-wrap gap-3">
           {!failed && (
             <Link href={routes.registrationAccess(token)} className={buttonClasses('outline', 'lg')}>
@@ -131,6 +137,14 @@ export default async function RegistrationAccessPage({ params, searchParams }: P
         {registration.payment.paidAt && <Receipt label="Paid" value={formatKampalaDateTime(new Date(registration.payment.paidAt))} />}
         {registration.payment.confirmationCode && <Receipt label="Confirmation code" value={registration.payment.confirmationCode} />}
       </dl>
+
+      {uploadsOpen && (
+        <SaveRegistrationLink
+          url={accessUrl(token)}
+          reference={registration.reference}
+          reason="You will need this page again to upload your filled-in form after you print and complete it. Save the link before you leave."
+        />
+      )}
 
       <Step number={1} title="Download the form">
         {formats.length > 0 ? (

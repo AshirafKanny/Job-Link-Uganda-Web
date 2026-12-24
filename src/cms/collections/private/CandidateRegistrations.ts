@@ -1,6 +1,9 @@
 import type { CollectionConfig, Endpoint, FieldAccess } from 'payload'
 import { candidateRegistrationEnabled } from '../../../config/features'
 import { deleteFile, readLocalFile, signedDownloadUrl, storageMode } from '../../../lib/storage/private-files'
+import { generateAccessToken, hashAccessToken } from '../../../lib/candidate-registration/core'
+import { routes } from '../../../lib/routes'
+import { site } from '../../../config/site'
 import { canManageRecruitment, hasRole, isAdmin, isAdminField, nobody, recruitmentField } from '../../access'
 
 /**
@@ -84,6 +87,48 @@ const openDocumentEndpoint: Endpoint = {
   },
 }
 
+/**
+ * POST /api/candidate-registrations/:id/new-link — staff issue a new private
+ * link for a candidate who lost theirs (after checking who they are). The old
+ * link stops working. The link is returned once and never stored; issuing it
+ * is recorded in the access log.
+ */
+const newLinkEndpoint: Endpoint = {
+  path: '/:id/new-link',
+  method: 'post',
+  handler: async (req) => {
+    if (!hasRole(req, 'admin', 'recruiter')) {
+      return Response.json({ error: 'Sign in to the admin as a recruiter or administrator.' }, { status: 403 })
+    }
+    const id = String(req.routeParams?.id ?? '')
+    const doc = await req.payload
+      .findByID({ collection: 'candidate-registrations', id, depth: 0, overrideAccess: true, req })
+      .catch(() => null)
+    if (!doc) return Response.json({ error: 'Registration not found.' }, { status: 404 })
+
+    const token = generateAccessToken()
+    const log = ((doc.accessLog as AccessLogEntry[] | undefined) ?? []).map(({ user, action, at }) => ({
+      user: typeof user === 'object' && user !== null ? (user as { id: number | string }).id : user,
+      action,
+      at,
+    }))
+    await req.payload.update({
+      collection: 'candidate-registrations',
+      id,
+      overrideAccess: true,
+      context: { skipRegistrationHooks: true },
+      data: {
+        accessTokenHash: hashAccessToken(token),
+        accessLog: [...log, { user: req.user!.id, action: 'Issued a new private link', at: new Date().toISOString() }].slice(-200) as never,
+      },
+    })
+    return Response.json(
+      { url: `${site.url}${routes.registrationAccess(token)}`, reference: doc.reference, phone: doc.phone },
+      { headers: { 'Cache-Control': 'private, no-store' } },
+    )
+  },
+}
+
 export const CandidateRegistrations: CollectionConfig = {
   slug: 'candidate-registrations',
   labels: { singular: 'Candidate registration', plural: 'Candidate registrations' },
@@ -97,7 +142,7 @@ export const CandidateRegistrations: CollectionConfig = {
       'Job seekers who paid for the registration form, and the completed forms they uploaded. Contains sensitive personal data: open documents only when needed.',
   },
   access: { read: canManageRecruitment, create: nobody, update: canManageRecruitment, delete: isAdmin },
-  endpoints: [openDocumentEndpoint],
+  endpoints: [openDocumentEndpoint, newLinkEndpoint],
   hooks: {
     afterDelete: [
       async ({ doc, req }) => {
@@ -171,6 +216,12 @@ export const CandidateRegistrations: CollectionConfig = {
       label: 'Form submitted',
       type: 'date',
       admin: { ...readOnly, date: { pickerAppearance: 'dayAndTime' } },
+    },
+    {
+      name: 'privateLink',
+      label: 'Private link',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: '/cms/admin/registration/RegistrationNewLink#RegistrationNewLink' } },
     },
     {
       name: 'documentLinks',

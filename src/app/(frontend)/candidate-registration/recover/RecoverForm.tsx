@@ -10,7 +10,7 @@ const inputClass =
 
 export function RecoverForm({ turnstileSiteKey }: { turnstileSiteKey: string | null }) {
   const [state, formAction, pending] = useActionState<RecoverState, FormData>(recoverAccess, { status: 'idle' })
-  const values = state.status === 'error' ? state : { reference: '', phone: '' }
+  const values = state.status === 'error' ? state : { code: '', phone: '' }
   return (
     <form action={formAction} className="space-y-6">
       {state.status === 'error' && (
@@ -19,14 +19,15 @@ export function RecoverForm({ turnstileSiteKey }: { turnstileSiteKey: string | n
         </div>
       )}
       <div>
-        <label htmlFor="reference" className="font-display text-[0.95rem] font-bold">
-          Reference number
+        <label htmlFor="code" className="font-display text-[0.95rem] font-bold">
+          Reference number or payment transaction ID
         </label>
-        <p id="reference-hint" className="mt-0.5 text-sm text-ink-subtle">
-          On your receipt and payment email, e.g. JLU-7F3K9Q2M
+        <p id="code-hint" className="mt-0.5 text-sm text-ink-subtle">
+          Either one works. The reference looks like JLU-7F3K9Q2M and is on the payment page, your receipt and your
+          email. Lost it? Use the transaction ID from the Mobile Money SMS you got when you paid.
         </p>
-        <input id="reference" name="reference" required autoCapitalize="characters" autoComplete="off" defaultValue={values.reference}
-          aria-describedby="reference-hint" className={inputClass} />
+        <input id="code" name="code" required autoCapitalize="characters" autoComplete="off" defaultValue={values.code}
+          aria-describedby="code-hint" className={inputClass} />
       </div>
       <div>
         <label htmlFor="phone" className="font-display text-[0.95rem] font-bold">

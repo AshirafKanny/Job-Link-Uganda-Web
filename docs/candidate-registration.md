@@ -18,7 +18,13 @@ Switched off by default (`FEATURE_CANDIDATE_REGISTRATION`). While it is off, the
 
 **Statuses staff set:** *In review*, *Needs correction* (the candidate can upload again and sees your *Message to the candidate*), *Registered*, *Not accepted*. Admins can also set the payment to *Paid* by hand, e.g. for a payment taken at the office.
 
-**Lost link:** `/candidate-registration/recover`. The reference plus the phone number given at checkout issue a new link, and the old one stops working. It is rate-limited and gives the same message for every failure.
+**Getting back to the upload page (there are no accounts):**
+
+1. **Saved link.** The pending and paid pages show a "Save this page now" box with the reference, the link, and buttons to send it to the candidate's own WhatsApp, copy it, or email it to themselves. The paid email (once Resend is configured) carries the link too.
+2. **Self-service recovery:** `/candidate-registration/recover`. The phone number given at checkout, plus either the reference (JLU-…) or the payment's transaction ID (Pesapal's `confirmation_code`, normally the Mobile Money transaction ID in the payment SMS), issues a new link, and the old one stops working. It is rate-limited and gives the same message for every failure.
+3. **Staff.** If both fail, the recover page tells the candidate to WhatsApp or call Job Link from the number they paid with. In the admin, open the registration and use **Issue a new private link** in the sidebar (`POST /api/candidate-registrations/:id/new-link`, recruiters and admins only). It shows the link once, with a button to send it on WhatsApp to the number on the record, and writes the action to the access log.
+
+Uploads have no deadline: a paid candidate can upload while the review status is awaiting form or needs correction.
 
 **Deleting a record** (admins only) also deletes its files from R2. Use this for deletion requests.
 

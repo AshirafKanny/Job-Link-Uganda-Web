@@ -39,6 +39,21 @@ export function hashAccessToken(token: string): string {
 
 export const ACCESS_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
 
+/**
+ * A payment confirmation code as a candidate types it: the transaction ID from
+ * their Mobile Money SMS or Pesapal receipt. Spaces dropped, case kept for the
+ * lookup; codes are compared ignoring case.
+ */
+export function normalizePaymentCode(input: string): string {
+  return input.trim().replace(/\s+/g, '').slice(0, 60)
+}
+
+export const PAYMENT_CODE_PATTERN = /^[A-Za-z0-9._-]{5,60}$/
+
+export function samePaymentCode(stored: string | null | undefined, typed: string): boolean {
+  return !!stored && stored.replace(/\s+/g, '').toLowerCase() === normalizePaymentCode(typed).toLowerCase()
+}
+
 // ─── People ───
 
 /** Ugandan numbers compared by their last 9 digits, so "0772 123456" matches "+256 772 123 456". */

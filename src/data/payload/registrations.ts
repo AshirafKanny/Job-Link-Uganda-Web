@@ -112,6 +112,23 @@ export const registrationsRepo = {
   findByTokenHash: (accessTokenHash: string) => findOne({ accessTokenHash: { equals: accessTokenHash } }),
   findByReference: (reference: string) => findOne({ reference: { equals: reference } }),
 
+  /**
+   * Paid registrations whose payment confirmation code matches (as typed, upper
+   * or lower case). The caller still checks the phone number.
+   */
+  async findPaidByConfirmationCode(code: string): Promise<Registration[]> {
+    const payload = await getPayloadClient()
+    const variants = [...new Set([code, code.toUpperCase(), code.toLowerCase()])]
+    const { docs } = await payload.find({
+      collection: COLLECTION,
+      where: { and: [{ 'payment.status': { equals: 'paid' } }, { 'payment.confirmationCode': { in: variants } }] } as never,
+      limit: 5,
+      depth: 0,
+      overrideAccess: true,
+    })
+    return docs.map(toRegistration)
+  },
+
   /** An unpaid registration started by this phone number recently, to reuse instead of piling up duplicates. */
   async findRecentUnpaid(phone: string, withinMs: number): Promise<Registration | null> {
     return findOne({
